@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – OrangeThread</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css"></head><body>
+<header><a class="logo" href="../">Orange<b>Thread</b> Admin</a><div style="display:flex;gap:10px"><button class="btn alt" id="out" style="display:none;padding:8px 18px">Logout</button><button class="ib" id="tg"></button></div></header>
+<div class="login" id="lg"><div class="panel"><h2>Admin login</h2><div class="err" id="er"></div>
+<input id="u" placeholder="Username" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
+<button class="btn" id="go" style="width:100%">Log in</button></div></div>
+<div class="admin" id="ad" style="display:none">
+<div class="panel"><h2 id="ft">Add new cloth</h2><input type="hidden" id="eid">
+<div class="f2"><input id="n" placeholder="Name"><input id="pr" type="number" placeholder="Price (Rs)"></div>
+<input id="c" placeholder="Category (Men, Women, Kids...)"><textarea id="d" rows="3" placeholder="About / description"></textarea>
+<input id="iu" placeholder="Image URL (or upload below)"><input id="if" type="file" accept="image/*"><img class="prev" id="pv" style="display:none">
+<button class="btn" id="sv">Save cloth</button> <button class="btn alt" id="cn" style="display:none">Cancel edit</button></div>
+<div class="panel"><h2>Contact section</h2><div class="f2"><input id="ph" placeholder="Phone number (e.g. +923001234567)"><input id="wa" placeholder="WhatsApp number (optional)"></div><button class="btn" id="sc">Save contact</button></div>
+<div class="panel"><h2>All clothes (<span id="cnt"></span>)</h2><div class="list" id="ls"></div><br><button class="btn alt" id="rs">Reset to sample clothes</button></div></div>
+<script src="../app.js"></script><script>
+const USER='asad999',PASS='031234567890',$=id=>document.getElementById(id);
+function show(){const on=sessionStorage.getItem('adm')==='1';$('lg').style.display=on?'none':'block';$('ad').style.display=on?'block':'none';$('out').style.display=on?'inline-block':'none';if(on){list();const c=contact();$('ph').value=c.phone;$('wa').value=c.whatsapp}}
+$('go').onclick=()=>{if($('u').value.trim()===USER&&$('p').value===PASS){sessionStorage.setItem('adm','1');$('er').textContent='';show()}else $('er').textContent='Wrong username or password.'};
+$('p').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('out').onclick=()=>{sessionStorage.removeItem('adm');show()};
+let img='';
+function pv(s){img=s;$('pv').src=s;$('pv').style.display=s?'block':'none'}
+$('iu').oninput=e=>pv(e.target.value.trim());
+$('if').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const m=700,s=Math.min(1,m/Math.max(i.width,i.height)),cv=document.createElement('canvas');cv.width=i.width*s;cv.height=i.height*s;cv.getContext('2d').drawImage(i,0,0,cv.width,cv.height);pv(cv.toDataURL('image/jpeg',.75));$('iu').value=''};i.src=r.result};r.readAsDataURL(f)};
+function clear(){['eid','n','pr','c','d','iu','if'].forEach(k=>$(k).value='');pv('');$('ft').textContent='Add new cloth';$('cn').style.display='none'}
+$('cn').onclick=clear;
+$('sv').onclick=()=>{const n=$('n').value.trim();if(!n||!img)return alert('Name and image are required.');
+const a=products(),id=$('eid').value,o={id:id||'p'+Date.now(),name:n,price:+$('pr').value||0,cat:$('c').value.trim(),desc:$('d').value.trim(),img};
+if(set(PK,id?a.map(p=>p.id===id?o:p):[o,...a])){clear();list()}};
+function list(){const a=products();$('cnt').textContent=a.length;
+$('ls').innerHTML=a.map(p=>`<div class="it"><img src="${esc(p.img)}" onerror="this.src=FB"><div class="t"><b>${esc(p.name)}</b><br><small>${esc(p.cat||'')} · Rs ${p.price}</small></div><button class="btn alt" data-e="${p.id}">Edit</button><button class="btn red" data-d="${p.id}">Delete</button></div>`).join('')||'<p class="empty">No clothes yet.</p>';
+$('ls').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{const p=products().find(x=>x.id===b.dataset.e);$('eid').value=p.id;$('n').value=p.name;$('pr').value=p.price;$('c').value=p.cat||'';$('d').value=p.desc||'';$('iu').value=p.img.startsWith('data:')?'':p.img;pv(p.img);$('ft').textContent='Edit cloth';$('cn').style.display='inline-block';scrollTo({top:0,behavior:'smooth'})});
+$('ls').querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{if(confirm('Delete this cloth?')){set(PK,products().filter(x=>x.id!==b.dataset.d));list()}})}
+$('sc').onclick=()=>{set(CK,{phone:$('ph').value.trim(),whatsapp:$('wa').value.trim()});alert('Contact saved.')};
+$('rs').onclick=()=>{if(confirm('Replace all clothes with the sample set?')){set(PK,SEED);list()}};
+show();
+</script></body></html>

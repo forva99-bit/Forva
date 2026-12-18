@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Orange Thread – Premium Clothing</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><a class="logo" href="#">Orange<b>Thread</b></a>
+<div style="display:flex;gap:12px;align-items:center"><nav id="nav"><a href="#shop">Shop</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+<button class="ib" id="tg" aria-label="Toggle dark mode"></button><button class="ib burger" id="bg" aria-label="Menu">☰</button></div></header>
+<div class="hero"><div><h1>Wear what feels <span>like you.</span></h1><p>Quality everyday clothing, cut well and priced fairly. Browse the collection and message us to order.</p><a class="btn" href="#shop">Shop collection</a></div>
+<img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?w=800&q=70&auto=format&fit=crop" alt="Clothing rack" onerror="this.src=FB"></div>
+<section id="shop"><h2 class="title">Our collection</h2><p class="sub">Fresh pieces, added regularly.</p>
+<div class="filters" id="fl"></div><div class="grid" id="gr"></div></section>
+<section class="about" id="about"><h2 class="title">About us</h2><p>We make clothing that is comfortable, durable and easy to style. Every piece is picked for fabric quality and fit, so you look good and feel even better.</p></section>
+<section class="contact" id="contact"><h2 class="title">Order or ask us anything</h2><p class="sub">Call or message us on WhatsApp.</p><div class="num" id="ph"></div><div id="ca"></div></section>
+<footer>© <span id="yr"></span> OrangeThread. All rights reserved.</footer>
+<script src="app.js"></script><script>
+document.getElementById('yr').textContent=new Date().getFullYear();
+let cat='All';const P=products();
+function render(){const all=products(),cats=['All',...new Set(all.map(p=>p.cat).filter(Boolean))];
+fl.innerHTML=cats.map(c=>`<button class="chip ${c===cat?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('');
+fl.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{cat=b.dataset.c;render()});
+const l=all.filter(p=>cat==='All'||p.cat===cat);
+gr.innerHTML=l.length?l.map(p=>`<div class="card"><img src="${esc(p.img)}" alt="${esc(p.name)}" loading="lazy" onerror="this.onerror=null;this.src=FB"><div class="in"><small>${esc(p.cat||'')}</small><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="row"><span class="price">Rs ${Number(p.price).toLocaleString()}</span></div></div></div>`).join(''):'<p class="empty">No items yet.</p>';
+const c=contact();ph.textContent=c.phone||'Contact number coming soon';
+const w=(c.whatsapp||c.phone||'').replace(/\D/g,'');
+ca.innerHTML=w?`<a class="btn" href="https://wa.me/${w}" target="_blank" rel="noopener">Chat on WhatsApp</a> `+(c.phone?`<a class="btn alt" href="tel:${esc(c.phone)}">Call now</a>`:''):''}
+render();
+</script></body></html>
